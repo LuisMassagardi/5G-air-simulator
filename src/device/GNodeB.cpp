@@ -25,6 +25,7 @@
 #include "UserEquipment.h"
 #include "GNodeB.h"
 #include "Gateway.h"
+#include "../utility/sinr-lstm-predictor.h"
 #include "../protocolStack/mac/packet-scheduler/packet-scheduler.h"
 #include "../protocolStack/mac/packet-scheduler/mt-uplink-packet-scheduler.h"
 #include "../protocolStack/mac/packet-scheduler/dl-pf-packet-scheduler.h"
@@ -84,6 +85,9 @@ GNodeB::GNodeB (int idElement,
   delete position;
 
   m_userEquipmentRecords = new UserEquipmentRecords;
+
+  // Initialize SINR LSTM predictor (singleton, called once)
+  SinrLstmPredictor::Init();
 
   GnbPhy *phy = new GnbPhy ();
   phy->SetDevice(this);
@@ -409,6 +413,29 @@ vector<double>
 GNodeB::UserEquipmentRecord::GetUplinkChannelStatusIndicator (void) const
 {
   return m_uplinkChannelStatusIndicator;
+}
+
+void
+GNodeB::UserEquipmentRecord::PushEffectiveSinr(double sinr)
+{
+  const int maxHistory = 119; /// 99 p/ normalização + 20 p/ ML
+  m_effectiveSinrHistory.push_back(sinr);
+  if ((int)m_effectiveSinrHistory.size() > maxHistory)
+    {
+      m_effectiveSinrHistory.pop_front(); // por isso é uma deque, array não permite pop_front
+    }
+}
+
+vector<double>
+GNodeB::UserEquipmentRecord::GetEffectiveSinrHistory(void) const
+{
+  return vector<double>(m_effectiveSinrHistory.begin(), m_effectiveSinrHistory.end()); // Retorna vetor com 119 últimos valores de SINR
+}
+
+int
+GNodeB::UserEquipmentRecord::GetEffectiveSinrHistorySize(void) const
+{
+  return (int)m_effectiveSinrHistory.size();
 }
 
 void

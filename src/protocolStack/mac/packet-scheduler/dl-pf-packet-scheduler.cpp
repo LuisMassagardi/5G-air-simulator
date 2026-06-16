@@ -32,6 +32,8 @@
 #include "../../../phy/phy.h"
 #include "../../../core/spectrum/bandwidth-manager.h"
 #include "../../../core/idealMessages/ideal-control-messages.h"
+#include "../../../device/UserEquipment.h"
+#include "../../../utility/sinr-lstm-predictor.h"
 
 DL_PF_PacketScheduler::DL_PF_PacketScheduler()
 {
@@ -58,6 +60,44 @@ DL_PF_PacketScheduler::ComputeSchedulingMetric (RadioBearer *bearer, double spec
   double metric = (spectralEfficiency * 180000.)
                   /
                   bearer->GetAverageTransmissionRate();
+
+  // UserEquipment* ue = (UserEquipment*)bearer->GetDestination();
+  // GNodeB::UserEquipmentRecord* ueRecord = ue->GetTargetNodeRecord();
+
+  // if (ueRecord != nullptr)
+  //   {
+  //     vector<double> sinrHistory = ueRecord->GetEffectiveSinrHistory();
+  //     int historySize = ueRecord->GetEffectiveSinrHistorySize();
+
+  //     //  Só aplica peso da previsão se tivermos histórico suficiente (119 pontos: 100 para normalização + 20 input)
+  //     if (historySize >= 119)
+  //       {
+  //         SinrLstmPredictor* predictor = SinrLstmPredictor::getInstance();
+  //         if (predictor != nullptr && predictor->IsReady())
+  //           {
+  //             vector<double> predictions = predictor->PredictNextSinr(sinrHistory);
+              
+  //             if (!predictions.empty())
+  //               {
+  //                 // Sinr médio previsto 
+  //                 double avgPredictedSinr = 0.0;
+  //                 for (const auto& p : predictions)
+  //                   avgPredictedSinr += p;
+  //                 avgPredictedSinr /= predictions.size();
+
+  //                 //  Sinr Atual (ultimo valor do histórico) 
+  //                 double currentSinr = sinrHistory.back();
+
+  //                 if (currentSinr > 1e-8)  // Evita divisão por zero
+  //                   {
+  //                     double sinrTrend = avgPredictedSinr / currentSinr; // Se sinal for melhorar, sinrTrend > 1 ; se piorar, sinrTrend < 1 
+  //                     metric *= sinrTrend;  // Multiplica sinrTrend a metrica e retorna a metrica
+  //                   }
+  //               }
+  //           }
+  //       }
+  //   }
+
   return metric;
 }
 

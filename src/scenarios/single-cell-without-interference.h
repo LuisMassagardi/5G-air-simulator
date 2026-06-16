@@ -70,8 +70,8 @@ static void SingleCellWithoutInterference (int argc, char *argv[])
     }
 
   // define simulation times (s)
-  double duration = 600; 
-  double flow_duration = 600;
+  double duration = 20; 
+  double flow_duration = 20;
 
   double bandwidth = 1.4;
 

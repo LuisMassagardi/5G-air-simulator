@@ -26,6 +26,7 @@
 
 #include "NetworkNode.h"
 #include <memory>
+#include <deque>
 #include <armadillo>
 
 class UserEquipment;
@@ -82,6 +83,11 @@ public:
     vector<double> m_uplinkChannelStatusIndicator;
     void SetUplinkChannelStatusIndicator (vector<double> vet);
     vector<double> GetUplinkChannelStatusIndicator (void) const;
+
+    std::deque<double> m_effectiveSinrHistory;
+    void PushEffectiveSinr(double sinr);
+    vector<double> GetEffectiveSinrHistory(void) const;
+    int GetEffectiveSinrHistorySize(void) const;
 
     int m_DlTxMode;
     void SetDlTxMode(int txMode);

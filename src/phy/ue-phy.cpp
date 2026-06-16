@@ -1085,31 +1085,42 @@ DEBUG_LOG_END
       SendIdealControlMessage (harqAck);
     }
 
-if (_PHY_TRACING_) {
-  double effective_sinr = GetMiesmEffectiveSinr (sinrForBLER);
-  if (effective_sinr > 40) effective_sinr = 40;
+double effective_sinr = -INFINITY;
+if (nbOfRxSubChannels > 0)
+  {
+    effective_sinr = GetMiesmEffectiveSinr (sinrForBLER);
+    if (effective_sinr > 40) effective_sinr = 40;
+
+    //////////// Toda iteração adiciona o SINR ao final do vetor effective_sinr desse usuário /////////////////////
+
+    GNodeB* gnb = ue->GetTargetNode();
+    auto ueRecord = gnb->GetUserEquipmentRecord(ue->GetIDNetworkNode());
+    if (ueRecord != nullptr)
+      {
+        ueRecord->PushEffectiveSinr(effective_sinr);
+      }
+  }
+
+if (_PHY_TRACING_ && nbOfRxSubChannels > 0) {
   int MCS_ = 0;
   int TBS_ = 0;
-  if(nbOfRxSubChannels>0)
-    {
-      MCS_ = m_mcsIndexForRx.at(0);
-      TBS_ = GetDevice ()->GetProtocolStack ()->GetMacEntity ()->GetAmcModule ()->GetTBSizeFromMCS (m_mcsIndexForRx.at(0), m_mcsIndexForRx.at(0), nbOfRxSubChannels, m_rankForRx);
-      cout << "PHY_RX SRC " << ue->GetTargetNode()->GetIDNetworkNode()
-            << " DST " << ue->GetIDNetworkNode()
-            << " X " << ue->GetMobilityModel ()->GetAbsolutePosition ()->GetCoordinateX ()
-            << " Y " << ue->GetMobilityModel ()->GetAbsolutePosition ()->GetCoordinateY ()
-            << " SINR " << effective_sinr
-            << " RB " << nbOfRxSubChannels
-            << " MCS " << MCS_
-            << " SIZE " << TBS_
-            << " ERR " << phyError
-            << " T " << Simulator::Init()->Now();
-            if(std::getenv("USE_COVERSHIFT") != nullptr)
-            {
-              cout << " CS " << FrameManager::Init()->GetCoverShiftIndex();
-            }
-           cout << endl;
-    }
+  MCS_ = m_mcsIndexForRx.at(0);
+  TBS_ = GetDevice ()->GetProtocolStack ()->GetMacEntity ()->GetAmcModule ()->GetTBSizeFromMCS (m_mcsIndexForRx.at(0), m_mcsIndexForRx.at(0), nbOfRxSubChannels, m_rankForRx);
+  cout << "PHY_RX SRC " << ue->GetTargetNode()->GetIDNetworkNode()
+        << " DST " << ue->GetIDNetworkNode()
+        << " X " << ue->GetMobilityModel ()->GetAbsolutePosition ()->GetCoordinateX ()
+        << " Y " << ue->GetMobilityModel ()->GetAbsolutePosition ()->GetCoordinateY ()
+        << " SINR " << effective_sinr
+        << " RB " << nbOfRxSubChannels
+        << " MCS " << MCS_
+        << " SIZE " << TBS_
+        << " ERR " << phyError
+        << " T " << Simulator::Init()->Now();
+        if(std::getenv("USE_COVERSHIFT") != nullptr)
+        {
+          cout << " CS " << FrameManager::Init()->GetCoverShiftIndex();
+        }
+       cout << endl;
 }
 
   if (!phyError && p->GetNPackets() > 0)
