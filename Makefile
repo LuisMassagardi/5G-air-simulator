@@ -10,10 +10,10 @@ RM	= rm
 
 ifeq ($(UNAME_S),Darwin)
 	FAST_FADING_LIBRARY = libfastfading.dylib
-	LIBS = -larmadillo -lfastfading
+	LIBS = -larmadillo -lfastfading -lonnxruntime
 else
 	FAST_FADING_LIBRARY = fast-fading.so
-	LIBS = -larmadillo
+	LIBS = -larmadillo -lonnxruntime
 endif
 
 FAST_FADING_PATH = src/channel/propagation-model/FastFadingRealization

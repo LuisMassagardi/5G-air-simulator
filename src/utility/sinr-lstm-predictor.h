@@ -24,6 +24,8 @@
 
 #include <vector>
 #include <string>
+#include <cmath>
+#include <onnxruntime_cxx_api.h>
 
 using namespace std;
 
@@ -72,6 +74,17 @@ private:
   SinrLstmPredictor();
   static SinrLstmPredictor* m_instance;
   bool m_ready;
+  
+  // ONNX Runtime session and environment
+  Ort::Env* m_env;
+  Ort::Session* m_session;
+  
+  // Normalization stats from training data
+  double m_trainMean;
+  double m_trainStd;
+  
+  // Helper method to normalize input
+  vector<double> Normalize(const vector<double>& input, double mean, double std);
 };
 
 #endif /* SINR_LSTM_PREDICTOR_H_ */

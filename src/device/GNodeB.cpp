@@ -418,7 +418,7 @@ GNodeB::UserEquipmentRecord::GetUplinkChannelStatusIndicator (void) const
 void
 GNodeB::UserEquipmentRecord::PushEffectiveSinr(double sinr)
 {
-  const int maxHistory = 119; /// 99 p/ normalização + 20 p/ ML
+  const int maxHistory = 120; /// 100 p/ normalização + 20 p/ ML input
   m_effectiveSinrHistory.push_back(sinr);
   if ((int)m_effectiveSinrHistory.size() > maxHistory)
     {

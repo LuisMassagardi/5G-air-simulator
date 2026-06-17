@@ -61,42 +61,46 @@ DL_PF_PacketScheduler::ComputeSchedulingMetric (RadioBearer *bearer, double spec
                   /
                   bearer->GetAverageTransmissionRate();
 
-  // UserEquipment* ue = (UserEquipment*)bearer->GetDestination();
-  // GNodeB::UserEquipmentRecord* ueRecord = ue->GetTargetNodeRecord();
+  UserEquipment* ue = (UserEquipment*)bearer->GetDestination();
+  GNodeB::UserEquipmentRecord* ueRecord = ue->GetTargetNodeRecord();
 
-  // if (ueRecord != nullptr)
-  //   {
-  //     vector<double> sinrHistory = ueRecord->GetEffectiveSinrHistory();
-  //     int historySize = ueRecord->GetEffectiveSinrHistorySize();
+  if (ueRecord != nullptr)
+    {
+      vector<double> sinrHistory = ueRecord->GetEffectiveSinrHistory();
+      int historySize = ueRecord->GetEffectiveSinrHistorySize();
 
-  //     //  Só aplica peso da previsão se tivermos histórico suficiente (119 pontos: 100 para normalização + 20 input)
-  //     if (historySize >= 119)
-  //       {
-  //         SinrLstmPredictor* predictor = SinrLstmPredictor::getInstance();
-  //         if (predictor != nullptr && predictor->IsReady())
-  //           {
-  //             vector<double> predictions = predictor->PredictNextSinr(sinrHistory);
+      //  Só aplica peso da previsão se tivermos histórico suficiente (120 pontos: 100 para normalização + 20 input)
+      if (historySize >= 120)
+        {
+          SinrLstmPredictor* predictor = SinrLstmPredictor::getInstance();
+          if (predictor != nullptr && predictor->IsReady())
+            {
+              vector<double> predictions = predictor->PredictNextSinr(sinrHistory);
               
-  //             if (!predictions.empty())
-  //               {
-  //                 // Sinr médio previsto 
-  //                 double avgPredictedSinr = 0.0;
-  //                 for (const auto& p : predictions)
-  //                   avgPredictedSinr += p;
-  //                 avgPredictedSinr /= predictions.size();
+              if (!predictions.empty())
+                {
+                  // Sinr médio previsto 
+                  double avgPredictedSinr = 0.0;
+                  for (const auto& p : predictions)
+                    avgPredictedSinr += p;
+                  avgPredictedSinr /= predictions.size();
 
-  //                 //  Sinr Atual (ultimo valor do histórico) 
-  //                 double currentSinr = sinrHistory.back();
+                  //  Sinr Atual (ultimo valor do histórico) 
+                  double currentSinr = sinrHistory.back();
 
-  //                 if (currentSinr > 1e-8)  // Evita divisão por zero
-  //                   {
-  //                     double sinrTrend = avgPredictedSinr / currentSinr; // Se sinal for melhorar, sinrTrend > 1 ; se piorar, sinrTrend < 1 
-  //                     metric *= sinrTrend;  // Multiplica sinrTrend a metrica e retorna a metrica
-  //                   }
-  //               }
-  //           }
-  //       }
-  //   }
+                  if (currentSinr > 1e-8)  // Evita divisão por zero
+                    {
+                      // Support declining channels (fairness-focused)
+                      // If SINR is declining (negative slope), boost metric to help user
+                      // If SINR is improving (positive slope), reduce boost slightly
+                      double slope = (avgPredictedSinr - currentSinr) / currentSinr;
+                      double boostFactor = 1.0 - slope * 0.5;
+                      metric *= boostFactor;
+                    }
+                }
+            }
+        }
+    }
 
   return metric;
 }
